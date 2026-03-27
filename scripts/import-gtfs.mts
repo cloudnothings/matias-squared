@@ -52,8 +52,10 @@ async function processFeed(feed: { id: string; name: string; url: string }) {
   const stopTimes = parseCsv(getText("stop_times.txt"));
   const calendar = parseCsv(getText("calendar.txt"));
   const calendarDates = parseCsv(getText("calendar_dates.txt"));
+  const shapes = parseCsv(getText("shapes.txt"));
 
   console.log(`  Routes: ${routes.length}`);
+  console.log(`  Shapes: ${shapes.length}`);
   console.log(`  Stops: ${stops.length}`);
   console.log(`  Trips: ${trips.length}`);
   console.log(`  Stop times: ${stopTimes.length}`);
@@ -157,6 +159,54 @@ async function processFeed(feed: { id: string; name: string; url: string }) {
     path.join(feedDir, "calendar_dates.json"),
     JSON.stringify(calendarDates)
   );
+
+  // Shapes: group by shape_id, then map to routes via trips
+  const shapesByShapeId: Record<string, { lat: number; lon: number; seq: number }[]> = {};
+  for (const s of shapes) {
+    if (!shapesByShapeId[s.shape_id]) shapesByShapeId[s.shape_id] = [];
+    shapesByShapeId[s.shape_id].push({
+      lat: parseFloat(s.shape_pt_lat),
+      lon: parseFloat(s.shape_pt_lon),
+      seq: parseInt(s.shape_pt_sequence),
+    });
+  }
+  // Sort each shape by sequence
+  for (const shapeId of Object.keys(shapesByShapeId)) {
+    shapesByShapeId[shapeId].sort((a, b) => a.seq - b.seq);
+  }
+
+  // Map routes to shapes. Trips may not have shape_id, so we match by naming pattern.
+  // Shape IDs follow pattern: AVin/AVout, OCin/OCout, etc.
+  // We combine inbound + outbound for full route coverage, using the longer one.
+  const routeShapeMapping: Record<string, string[]> = {
+    "Antelope Valley Line": ["AVin", "AVout"],
+    "Inland Emp.-Orange Co. Line": ["IEOCin", "IEOCout"],
+    "Orange County Line": ["OCin", "OCout"],
+    "Riverside Line": ["RIVERin", "RIVERout"],
+    "San Bernardino Line": ["SBin", "SBout"],
+    "Ventura County Line": ["VTin", "VTout"],
+    "91 Line": ["91in", "91out"],
+  };
+
+  const routeShapes: Record<string, { lat: number; lon: number }[]> = {};
+  for (const [routeId, shapeIds] of Object.entries(routeShapeMapping)) {
+    let bestShape: { lat: number; lon: number }[] = [];
+    for (const sid of shapeIds) {
+      const pts = shapesByShapeId[sid];
+      if (pts && pts.length > bestShape.length) {
+        bestShape = pts.map((p) => ({ lat: p.lat, lon: p.lon }));
+      }
+    }
+    if (bestShape.length > 0) {
+      routeShapes[routeId] = bestShape;
+    }
+  }
+
+  fs.writeFileSync(
+    path.join(feedDir, "shapes.json"),
+    JSON.stringify(routeShapes)
+  );
+  console.log(`  Route shapes: ${Object.keys(routeShapes).length}`);
 
   // Schedule by route (one file per route for efficient loading)
   for (const [routeId, entries] of Object.entries(scheduleByRoute)) {

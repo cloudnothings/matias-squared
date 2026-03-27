@@ -11,7 +11,8 @@ import { useSchedule } from "@/hooks/use-schedule";
 import { useRealtime } from "@/hooks/use-realtime";
 import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
-import { RefreshCw } from "lucide-react";
+import { RefreshCw, Map, List } from "lucide-react";
+import { TrainMap } from "@/components/train-map";
 
 interface RouteInfo {
   routeId: string;
@@ -24,6 +25,7 @@ export default function HomePage() {
   const [selectedDate, setSelectedDate] = useState(new Date());
   const [selectedRoute, setSelectedRoute] = useState<string | undefined>();
   const [routes, setRoutes] = useState<RouteInfo[]>([]);
+  const [showMap, setShowMap] = useState(true);
 
   // Load routes on mount
   useEffect(() => {
@@ -56,6 +58,13 @@ export default function HomePage() {
           </div>
 
           <div className="flex items-center gap-3 text-sm text-muted-foreground">
+            <button
+              onClick={() => setShowMap((v) => !v)}
+              className="inline-flex items-center gap-1.5 rounded-md border px-3 py-1.5 text-sm hover:bg-accent transition-colors cursor-pointer"
+            >
+              {showMap ? <List className="h-4 w-4" /> : <Map className="h-4 w-4" />}
+              {showMap ? "Schedule" : "Map"}
+            </button>
             {realtime.fetchedAt && (
               <span className="flex items-center gap-1.5">
                 <RefreshCw className="h-3 w-3 animate-spin" style={{ animationDuration: "3s" }} />
@@ -88,6 +97,15 @@ export default function HomePage() {
             </>
           )}
         </div>
+
+        {/* Train Map */}
+        {showMap && (
+          <TrainMap
+            vehicles={realtime.vehicles}
+            trips={realtime.trips}
+            routes={routes}
+          />
+        )}
 
         {/* Error state */}
         {schedule.error && (
