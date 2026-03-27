@@ -1,0 +1,70 @@
+{
+  "systemId": "metrolink",
+  "systemName": "Metrolink",
+  "routes": [
+    {
+      "routeId": "Antelope Valley Line",
+      "shortName": "AV Line",
+      "longName": "Metrolink Antelope Valley Line",
+      "color": "00AF43",
+      "textColor": "FFFFFF",
+      "agencyId": "Metrolink",
+      "scheduleFile": "schedule_Antelope_Valley_Line.json"
+    },
+    {
+      "routeId": "Inland Emp.-Orange Co. Line",
+      "shortName": "IE-OC Line",
+      "longName": "Metrolink Inland Empire-Orange County Line",
+      "color": "E92076",
+      "textColor": "FFFFFF",
+      "agencyId": "Metrolink",
+      "scheduleFile": "schedule_Inland_Emp_-Orange_Co__Line.json"
+    },
+    {
+      "routeId": "Orange County Line",
+      "shortName": "OC Line",
+      "longName": "Metrolink Orange County Line",
+      "color": "FF8400",
+      "textColor": "FFFFFF",
+      "agencyId": "Metrolink",
+      "scheduleFile": "schedule_Orange_County_Line.json"
+    },
+    {
+      "routeId": "Riverside Line",
+      "shortName": "RIV Line",
+      "longName": "Metrolink Riverside Line",
+      "color": "682E86",
+      "textColor": "FFFFFF",
+      "agencyId": "Metrolink",
+      "scheduleFile": "schedule_Riverside_Line.json"
+    },
+    {
+      "routeId": "San Bernardino Line",
+      "shortName": "SB Line",
+      "longName": "Metrolink San Bernardino Line",
+      "color": "A32136",
+      "textColor": "FFFFFF",
+      "agencyId": "Metrolink",
+      "scheduleFile": "schedule_San_Bernardino_Line.json"
+    },
+    {
+      "routeId": "Ventura County Line",
+      "shortName": "VC Line",
+      "longName": "Metrolink Ventura County Line",
+      "color": "FFB81D",
+      "textColor": "000000",
+      "agencyId": "Metrolink",
+      "scheduleFile": "schedule_Ventura_County_Line.json"
+    },
+    {
+      "routeId": "91 Line",
+      "shortName": "91-PV Line",
+      "longName": "Metrolink 91-Perris Valley Line",
+      "color": "0071CE",
+      "textColor": "FFFFFF",
+      "agencyId": "Metrolink",
+      "scheduleFile": "schedule_91_Line.json"
+    }
+  ],
+  "generatedAt": "2026-03-27T17:22:21.311Z"
+}
